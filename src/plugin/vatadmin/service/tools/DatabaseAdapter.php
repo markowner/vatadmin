@@ -139,12 +139,24 @@ class DatabaseAdapter
      */
     public function createDatabase(\PDO $db, string $database, string $charset = 'utf8mb4', string $collate = ''): void
     {
+        $this->assertValidIdentifier($database);
         if ($this->isPgsql()) {
-            // PostgreSQL 不支持 IF NOT EXISTS 语法（9.1之前），用查询判断
-            $db->exec("CREATE DATABASE \"{$database}\" ENCODING 'UTF8'");
+            // PostgreSQL 不支持 CREATE DATABASE IF NOT EXISTS，调用方需先用 checkDatabaseExists 判断
+            // 显式指定 template0，避免 template1 不是 UTF8 时建库报编码不兼容错误
+            $db->exec("CREATE DATABASE \"{$database}\" ENCODING 'UTF8' TEMPLATE template0");
         } else {
             $collateSql = $collate ? " COLLATE {$collate}" : '';
-            $db->exec("CREATE DATABASE \"{$database}\" CHARSET {$charset}{$collateSql}");
+            $db->exec("CREATE DATABASE `{$database}` CHARSET {$charset}{$collateSql}");
+        }
+    }
+
+    /**
+     * 校验标识符（库名/表名）是否安全，防止 SQL 注入
+     */
+    protected function assertValidIdentifier(string $identifier): void
+    {
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier)) {
+            throw new \InvalidArgumentException("非法标识符: {$identifier}");
         }
     }
 
