@@ -30,7 +30,7 @@ class AuthCheck implements MiddlewareInterface
                 }
                 $request->admin_id = $adminId;
                 //记录操作日志
-                Event::emit('user.operation', ['admin_id' => $adminId, 'message' => '', 'route' => $request->path(), 'method' => $request->method(), 'params' => $request->all()]);
+                Event::emit('admin.operation', ['admin_id' => $adminId, 'message' => '', 'route' => $request->path(), 'method' => $request->method(), 'params' => $request->all()]);
             }
          }
 
