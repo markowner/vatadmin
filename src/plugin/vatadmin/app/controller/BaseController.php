@@ -425,6 +425,7 @@ class BaseController{
         }
 
         $ctx->result = $rs;
+        $ctx->model = $rs;
         $this->afterHook($ctx);
         return $this->ok('保存成功');
     }
